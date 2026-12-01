@@ -1,0 +1,375 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026, NORCE
+
+-- This is the deck 1D_COMP changed to test the keyword CMPSOURCE (sources per component): a closed
+-- one-dimensional box with three components (CO2, methane and decane) and two phases, without wells.
+-- CO2 is injected into the cell (1, 1, 1), and later decane is removed from the cell (5, 1, 1), by CMPSOURCE.
+
+------------------------------------------------------------------------
+RUNSPEC
+------------------------------------------------------------------------
+TITLE
+   CMPSOURCE: CO2 INJECTION AND DECANE REMOVAL IN A CLOSED 1D BOX
+
+METRIC
+
+TABDIMS
+/
+OIL
+GAS
+DIMENS
+5 1 1
+/
+
+COMPS
+3 /
+
+FULLIMP
+
+START
+  1 'JAN' 2016  /
+
+REGDIMS
+1 1 0 0 /
+
+UNIFIN
+UNIFOUT
+------------------------------------------------------------------------
+GRID
+------------------------------------------------------------------------
+INIT
+
+DXV
+5*60
+/
+DYV
+6
+/
+DZV
+6
+/
+
+TOPS
+5*0
+/
+
+
+PERMX
+5*100
+/
+
+PERMY
+5*100
+/
+
+PERMZ
+5*100
+/
+
+PORO
+5*0.1
+/
+------------------------------------------------------------------------
+EDIT
+------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------
+PROPS
+------------------------------------------------------------------------
+
+CNAMES
+CO2
+METHANE
+DECANE
+/
+
+ROCK
+68.9476
+0
+/
+
+
+--RTEMP
+--150
+--/
+
+EOS
+PR /
+
+BIC
+0
+0
+0
+/
+
+ACF
+0.22394
+0.01142
+0.4884
+/
+PCRIT
+73.773
+45.992
+21.03
+/
+TCRIT
+304.128
+190.564
+617.7
+/
+MW
+44.00
+16.04
+142.28
+/
+
+VCRIT
+0.09412
+0.09863
+0.60980
+/
+
+SGOF
+-- Sg    Krg    Kro    Pcgo
+0.0000 0.0000 1.0000 0.0000
+0.0500 0.0025 0.9025 0.0000
+0.1000 0.0100 0.8100 0.0000
+0.1500 0.0225 0.7225 0.0000
+0.2000 0.0400 0.6400 0.0000
+0.2500 0.0625 0.5625 0.0000
+0.3000 0.0900 0.4900 0.0000
+0.3500 0.1225 0.4225 0.0000
+0.4000 0.1600 0.3600 0.0000
+0.4500 0.2025 0.3025 0.0000
+0.5000 0.2500 0.2500 0.0000
+0.5500 0.3025 0.2025 0.0000
+0.6000 0.3600 0.1600 0.0000
+0.6500 0.4225 0.1225 0.0000
+0.7000 0.4900 0.0900 0.0000
+0.7500 0.5625 0.0625 0.0000
+0.8000 0.6400 0.0400 0.0000
+0.8500 0.7225 0.0225 0.0000
+0.9000 0.8100 0.0100 0.0000
+0.9500 0.9025 0.0025 0.0000
+1.0000 1.0000 0.0000 0.0000
+/
+
+
+STCOND
+15.0 1.0 /
+
+------------------------------------------------------------------------
+SOLUTION
+------------------------------------------------------------------------
+
+
+PRESSURE
+5*75.
+/
+SGAS
+5*1.
+/
+TEMPI
+5*150
+/
+ZMF
+5*0.1
+5*0.3
+5*0.6
+/
+RPTRST
+BASIC=2
+PRESSURE
+SGAS
+SOIL
+PSAT
+XMF
+YMF
+ZMF
+DENO
+DENG
+VGAS
+VOIL
+/
+
+
+
+
+------------------------------------------------------------------------
+SUMMARY
+------------------------------------------------------------------------
+-- The field vectors of ALL, without the aquifer ones (the deck has no aquifers) and the group and well ones (it has no wells).
+FGIP
+FGIPG
+FGIPL
+FGIR
+FGIT
+FGOR
+FGPR
+FGPT
+FOIP
+FOIPG
+FOIPL
+FOIR
+FOIT
+FOPR
+FOPT
+FPR
+FVIR
+FVIT
+FVPR
+FVPT
+FWCT
+FWGR
+FWIP
+FWIR
+FWIT
+FWPR
+FWPT
+
+-- Exercise compositional block-summary extraction and its Eclipse aliases.
+-- The deck has active oil/gas phases and no active water phase.
+BPR
+  1 1 1 /
+/
+BGPR
+  1 1 1 /
+/
+BWPR
+  1 1 1 /
+/
+
+BRPV
+  1 1 1 /
+/
+BWPV
+  1 1 1 /
+/
+BOPV
+  1 1 1 /
+/
+BGPV
+  1 1 1 /
+/
+
+BSOIL
+  1 1 1 /
+/
+BOSAT
+  1 1 1 /
+/
+BSGAS
+  1 1 1 /
+/
+BGSAT
+  1 1 1 /
+/
+BSWAT
+  1 1 1 /
+/
+BWSAT
+  1 1 1 /
+/
+
+BDENO
+  1 1 1 /
+/
+BODEN
+  1 1 1 /
+/
+BDENG
+  1 1 1 /
+/
+BGDEN
+  1 1 1 /
+/
+BDENW
+  1 1 1 /
+/
+BWDEN
+  1 1 1 /
+/
+
+BVOIL
+  1 1 1 /
+/
+BOVIS
+  1 1 1 /
+/
+BVGAS
+  1 1 1 /
+/
+BGVIS
+  1 1 1 /
+/
+BVWAT
+  1 1 1 /
+/
+BWVIS
+  1 1 1 /
+/
+
+BTEMP
+  1 1 1 /
+/
+BTCNFHEA
+  1 1 1 /
+/
+
+------------------------------------------------------------------------
+SCHEDULE
+------------------------------------------------------------------------
+
+--RPTSCHED
+--'PRESSURE' /
+
+RPTRST
+BASIC=2
+PRESSURE
+SGAS
+SOIL
+PSAT
+XMF
+YMF
+ZMF
+DENO
+DENG
+VGAS
+VOIL
+/
+
+TSTEP
+    0.0100
+    0.0200
+    0.0400
+    0.0400
+/
+-- A closed box (no wells): the injection and the removal of the components are given by CMPSOURCE only.
+-- CO2 is injected into the first cell at 1000 kg/day for 4 days; decane is then removed from the last cell at
+-- 500 kg/day for 2 days. The masses of the components in the reservoir change by exactly these amounts.
+TSTEP
+    1.0
+/
+
+CMPSOURCE
+1 1 1 CO2 1000 /
+/
+
+TSTEP
+    4*1.0
+/
+
+CMPSOURCE
+1 1 1 CO2 0 /
+5 1 1 DECANE -500 /
+/
+
+TSTEP
+    2*1.0
+/
+END
