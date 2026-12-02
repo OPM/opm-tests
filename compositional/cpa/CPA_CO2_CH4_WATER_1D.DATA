@@ -1,0 +1,204 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026, SINTEF Digital
+
+-- CO2 injected into a 1D aquifer at 50 C whose water holds dissolved
+-- methane. Water is a flash component, and the cubic-plus-association
+-- equation of state gives the gases dissolved in the aqueous phase and the
+-- water evaporated into the gas.
+--
+-- Water and gas-water parameters: ePR-CPA of W. Xiong et al.,
+-- Int. J. Hydrogen Energy 179 (2025) 151656, Tables 2 and 6.
+
+RUNSPEC
+TITLE
+   CO2 INTO WATER, CPA
+
+METRIC
+
+TABDIMS
+/
+OIL
+GAS
+
+DIMENS
+20 1 1 /
+
+COMPS
+3 /
+
+FULLIMP
+
+WELLDIMS
+2 2 1 2 /
+
+START
+  1 'JAN' 2026 /
+
+UNIFOUT
+
+GRID
+INIT
+
+DXV
+20*10 /
+DYV
+10 /
+DZV
+10 /
+TOPS
+20*1000 /
+PERMX
+20*100 /
+PERMY
+20*100 /
+PERMZ
+20*100 /
+PORO
+20*0.2 /
+
+PROPS
+
+CNAMES
+H2O CO2 CH4 /
+
+EOS
+PR /
+
+MW
+18.015268 44.0098 16.0428 /
+TCRIT
+647.096 304.1282 190.564 /
+PCRIT
+220.64 73.773 45.992 /
+VCRIT
+0.05594716 0.09411866 0.09862840 /
+ACF
+0.3442920843 0.22394 0.01142 /
+-- H2O-CO2, H2O-CH4 (replaced by CPABIC), CO2-CH4
+BIC
+0.0 0.0 0.1 /
+
+CPA
+EXPLICIT /
+
+-- Water: two positive and two negative sites, eps/R [K], beta,
+-- a0 [bar m6/kmol2], b [m3/kmol], c1. CO2 has one site that solvates water.
+CPACOMP
+H2O 2 2 1* 2007.0 0.0670 1.45 0.0145 0.5990 /
+CO2 1* 1 /
+/
+
+CPACROSS
+CO2 H2O SOLVATION -0.4683 0.592 /
+/
+
+CPABIC
+CO2 H2O -0.7765267 1.2879732 -0.4054684 /
+CH4 H2O -1.7968327 1.785988 -0.374871 /
+/
+
+-- The liquid phase is the aqueous one.
+SGOF
+0.0  0.0    1.0    0.0
+0.1  0.0    0.729  0.0
+0.2  0.01   0.512  0.0
+0.3  0.04   0.343  0.0
+0.4  0.09   0.216  0.0
+0.5  0.16   0.125  0.0
+0.6  0.25   0.064  0.0
+0.7  0.36   0.027  0.0
+0.8  0.49   0.008  0.0
+0.9  0.64   0.0    0.0
+1.0  0.81   0.0    0.0
+/
+
+ROCK
+100 1.0E-5 /
+
+STCOND
+15.0 1.01325 /
+
+SOLUTION
+
+PRESSURE
+20*100 /
+SGAS
+20*0.0 /
+TEMPI
+20*50 /
+ZMF
+20*0.998
+20*0.0005
+20*0.0015 /
+
+SUMMARY
+FPR
+FGIR
+FGIT
+FOPR
+FGPR
+FOPT
+FGPT
+WBHP
+/
+CGIR
+'*' /
+/
+CGIT
+'*' /
+/
+CGPR
+'*' /
+/
+CGPT
+'*' /
+/
+BSGAS
+1 1 1 /
+10 1 1 /
+20 1 1 /
+/
+BPR
+1 1 1 /
+10 1 1 /
+20 1 1 /
+/
+
+SCHEDULE
+
+RPTRST
+BASIC=2 PRESSURE SGAS SOIL XMF YMF ZMF DENO DENG /
+
+WELSPECS
+INJ  FIELD  1 1 1* GAS /
+PROD FIELD 20 1 1* GAS /
+/
+COMPDAT
+INJ   1 1 1 1 OPEN 2* 0.2 /
+PROD 20 1 1 1 OPEN 2* 0.2 /
+/
+
+WELLSTRE
+ISTR 0.0 1.0 0.0 /
+/
+
+WINJGAS
+INJ STREAM ISTR /
+/
+
+WCONINJE
+INJ GAS OPEN RATE 20000 1* 200 /
+/
+
+WCONPROD
+PROD OPEN BHP 5* 90 /
+/
+
+TSTEP
+0.1 0.2 0.5 1 2 4 8 16 30 30 30 30 30 30 30 30 30 30 30 30 30 30 /
+
+END
