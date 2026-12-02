@@ -1,0 +1,229 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026, SINTEF Digital
+
+-- CO2 injected into a 1D aquifer of 1 mol/kg NaCl brine at 50 C. Water,
+-- Na+ and Cl- are flash components; the ions stay in the aqueous phase, and
+-- the cubic-plus-association equation of state with the Debye-Hueckel and
+-- Born terms gives the CO2 dissolved in the brine and the water evaporated
+-- into the CO2.
+--
+-- ePR-CPA (DH + Born) of W. Xiong et al., Int. J. Hydrogen Energy 179 (2025)
+-- 151656: water and gas-water parameters from Tables 2 and 6, ions from
+-- Table 2 with SSHIFT c / b, Born radii from eq. 17, water-ion and CO2-ion
+-- interaction coefficients from Table 5 and the g-factor of water, eq. 24.
+
+RUNSPEC
+TITLE
+   CO2 INTO BRINE, CPA
+
+METRIC
+
+TABDIMS
+/
+OIL
+GAS
+
+DIMENS
+20 1 1 /
+
+COMPS
+4 /
+
+FULLIMP
+
+WELLDIMS
+2 2 1 2 /
+
+START
+  1 'JAN' 2026 /
+
+UNIFOUT
+
+GRID
+INIT
+
+DXV
+20*10 /
+DYV
+10 /
+DZV
+10 /
+TOPS
+20*1000 /
+PERMX
+20*100 /
+PERMY
+20*100 /
+PERMZ
+20*100 /
+PORO
+20*0.2 /
+
+PROPS
+
+CNAMES
+H2O CO2 NA CL /
+
+EOS
+PR /
+
+-- The ions take the critical temperature of water, which reduces the
+-- temperature in their attraction parameter.
+MW
+18.015268 44.0098 22.98977 35.453 /
+TCRIT
+647.096 304.1282 647.096 647.096 /
+PCRIT
+220.64 73.773 220.64 220.64 /
+VCRIT
+0.05594716 0.09411866 0.05594716 0.05594716 /
+ACF
+0.3442920843 0.22394 0.3442920843 0.3442920843 /
+BIC
+0.0
+0.0 0.0
+0.0 0.0 0.0 /
+SSHIFT
+0.0 0.0 0.8976081698 0.6144013634 /
+
+CPA
+EXPLICIT /
+
+-- Water: two positive and two negative sites, eps/R [K], beta,
+-- a0 [bar m6/kmol2], b [m3/kmol], c1. CO2 has one site that solvates water.
+CPACOMP
+H2O 2 2 1* 2007.0 0.0670 1.45 0.0145 0.5990 /
+CO2 1* 1 /
+NA 5* 5.365 0.03721 0.5990 /
+CL 5* 5.365 0.02347 0.5990 /
+/
+
+CPACROSS
+CO2 H2O SOLVATION -0.4683 0.592 /
+/
+
+CPABIC
+CO2 H2O -0.7765267 1.2879732 -0.4054684 /
+H2O NA 1.440796 -5.986945 5.7533726 /
+H2O CL 1.440796 -5.986945 5.7533726 /
+CO2 NA 2.206146 -3.951117 2.385086 /
+CO2 CL 2.206146 -3.951117 2.385086 /
+/
+
+-- Charge, Debye-Hueckel diameter [A] and Born radius [A].
+CPAION
+NA 1 3.09 2.395 /
+CL -1 2.65 1.425 /
+/
+
+-- Polarizability volume [A^3], dipole moment [D] and g-factor in T / Tc.
+CPADIEL
+H2O 1.4497 1.855 3.185 -0.92 /
+/
+
+-- The liquid phase is the aqueous one.
+SGOF
+0.0  0.0    1.0    0.0
+0.1  0.0    0.729  0.0
+0.2  0.01   0.512  0.0
+0.3  0.04   0.343  0.0
+0.4  0.09   0.216  0.0
+0.5  0.16   0.125  0.0
+0.6  0.25   0.064  0.0
+0.7  0.36   0.027  0.0
+0.8  0.49   0.008  0.0
+0.9  0.64   0.0    0.0
+1.0  0.81   0.0    0.0
+/
+
+ROCK
+100 1.0E-5 /
+
+STCOND
+15.0 1.01325 /
+
+SOLUTION
+
+PRESSURE
+20*100 /
+SGAS
+20*0.0 /
+TEMPI
+20*50 /
+ZMF
+20*0.964258
+20*0.001
+20*0.017371
+20*0.017371 /
+
+SUMMARY
+FPR
+FGIR
+FGIT
+FOPR
+FGPR
+FOPT
+FGPT
+WBHP
+/
+CGIR
+'*' /
+/
+CGIT
+'*' /
+/
+CGPR
+'*' /
+/
+CGPT
+'*' /
+/
+BSGAS
+1 1 1 /
+10 1 1 /
+20 1 1 /
+/
+BPR
+1 1 1 /
+10 1 1 /
+20 1 1 /
+/
+
+SCHEDULE
+
+RPTRST
+BASIC=2 PRESSURE SGAS SOIL XMF YMF ZMF DENO DENG /
+
+WELSPECS
+INJ  FIELD  1 1 1* GAS /
+PROD FIELD 20 1 1* GAS /
+/
+COMPDAT
+INJ   1 1 1 1 OPEN 2* 0.2 /
+PROD 20 1 1 1 OPEN 2* 0.2 /
+/
+
+WELLSTRE
+ISTR 0.0 1.0 0.0 0.0 /
+/
+
+WINJGAS
+INJ STREAM ISTR /
+/
+
+WCONINJE
+INJ GAS OPEN RATE 20000 1* 200 /
+/
+
+WCONPROD
+PROD OPEN BHP 5* 90 /
+/
+
+TSTEP
+0.1 0.2 0.5 1 2 4 8 16 30 30 30 30 30 30 30 30 30 30 30 30 30 30 /
+
+END
