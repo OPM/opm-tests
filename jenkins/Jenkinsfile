@@ -1,0 +1,16 @@
+@Library('opm') _
+
+if (env.BRANCH_NAME == 'master') {
+  // Updates the shared copy of master, which the builds of all modules
+  // mount as /opm-tests. Nothing is built.
+  node('opm-tests-updater') {
+    ws('/var/lib/jenkins/opm-tests-updater/workspace/opm-tests') {
+      checkout scm
+    }
+  }
+} else {
+  // Tests the reference data by building opm-simulators with it
+  opmModule(buildModule: 'opm-simulators',
+            nvccParser: 'nvcc',
+            label: 'built-in || Post-builder')
+}
