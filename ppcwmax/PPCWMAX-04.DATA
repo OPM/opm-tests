@@ -1,0 +1,217 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026 Equinor
+
+-- Black-oil column with a gas cap, initialised with SWATINIT 0.15 above the
+-- water-oil contact. That is above the connate water saturation (0.01) and
+-- below the critical water saturation (0.20) of the input curve, whose maximum
+-- capillary pressure is 4 bar. The gas-oil capillary pressure is zero. The
+-- gas-oil contact is at the bottom of cell 25 and the water-oil contact at the
+-- bottom of cell 34. PPCWMAX limits the scaled maximum to 4.9 bar, and item 2
+-- = YES sets the connate water saturation to SWATINIT where scaling would
+-- exceed that limit: in cells 1-21, where the hydrocarbon pressure less the
+-- water pressure is above 3.09 bar. That pressure difference is above the
+-- 4 bar maximum of the input curve in cells 1-19 and below it in cells 20 and
+-- 21, which lie in the gas cap. Cells 22-34 are scaled to hold SWATINIT, and
+-- cells 35-40 are below the water-oil contact.
+
+------------------------------------------------------------------------
+RUNSPEC
+------------------------------------------------------------------------
+
+TITLE
+SWATINIT WITH PPCWMAX MODIFYING SWL IN A GAS CAP
+
+DIMENS
+  1 1 40 /
+
+OIL
+WATER
+GAS
+DISGAS
+
+METRIC
+
+TABDIMS
+/
+
+EQLDIMS
+/
+
+ENDSCALE
+/
+
+START
+  1 'JAN' 2020 /
+
+UNIFIN
+UNIFOUT
+
+------------------------------------------------------------------------
+GRID
+------------------------------------------------------------------------
+
+INIT
+
+GRIDFILE
+  0 1 /
+
+DX
+  40*100 /
+
+DY
+  40*100 /
+
+DZ
+  40*5 /
+
+BOX
+  1 1 1 1 1 1 /
+
+TOPS
+  2400 /
+
+ENDBOX
+
+PORO
+  40*0.25 /
+
+PERMX
+  40*100 /
+
+PERMY
+  40*100 /
+
+PERMZ
+  40*100 /
+
+------------------------------------------------------------------------
+PROPS
+------------------------------------------------------------------------
+
+SWFN
+-- Sw    krw   Pcow
+  0.01  0.00  4.00
+  0.20  0.00  2.00
+  0.40  0.01  1.00
+  0.60  0.20  0.40
+  0.80  0.80  0.10
+  1.00  1.00  0.00
+/
+
+SGFN
+-- Sg    krg   Pcog
+  0.00  0.00  0.00
+  0.10  0.00  0.00
+  0.20  0.05  0.00
+  0.40  0.10  0.00
+  0.60  0.40  0.00
+  0.80  0.60  0.00
+  0.99  0.70  0.00
+/
+
+SOF3
+-- So    krow  krog
+  0.00  0.00  0.00
+  0.10  0.00  0.00
+  0.20  0.05  0.05
+  0.40  0.10  0.10
+  0.60  0.40  0.40
+  0.80  0.60  0.60
+  0.99  0.70  0.70
+/
+
+PPCWMAX
+  4.9  YES /
+
+DENSITY
+-- Oil   Water  Gas
+  820   1030   0.9 /
+
+PVTW
+-- Pref  Bw    Cw       Visc  Viscosibility
+  250   1.02  4.5E-5   0.40  0.0 /
+
+PVTO
+-- Rs   Pbub   Bo     Visc
+   40   100   1.15   1.20
+        400   1.12   1.50 /
+   80   180   1.28   0.90
+        400   1.24   1.15 /
+  120   260   1.40   0.70
+        400   1.37   0.80 /
+/
+
+PVDG
+-- P     Bg       Visc
+   50   0.02300  0.013
+  100   0.01150  0.015
+  200   0.00580  0.020
+  300   0.00400  0.025
+  400   0.00320  0.030 /
+
+ROCK
+  250  4.0E-5 /
+
+SWATINIT
+  34*0.15 6*1.0 /
+
+------------------------------------------------------------------------
+SOLUTION
+------------------------------------------------------------------------
+
+EQUIL
+-- Datum  Pressure  WOC     Pcow  GOC   Pcog  RSVD  RVVD  N
+   2525   250.0     2570    0.0   2525  0.0   0     0     0 /
+
+RPTSOL
+  RESTART=2 FIP=3 /
+
+RPTRST
+  BASIC=2 /
+
+------------------------------------------------------------------------
+SUMMARY
+------------------------------------------------------------------------
+
+-- The field pressure and the block vectors of the top cell (1), the cells on
+-- either side of the 4 bar maximum (19, 20) and of the PPCWMAX trigger (21,
+-- 22), a cell in the oil zone (30) and one in the water zone (38).
+FPR
+FOIP
+FWIP
+
+BPR
+ 1 1 1 /
+ 1 1 19 /
+ 1 1 20 /
+ 1 1 21 /
+ 1 1 22 /
+ 1 1 30 /
+ 1 1 38 /
+/
+
+BSWAT
+ 1 1 1 /
+ 1 1 19 /
+ 1 1 20 /
+ 1 1 21 /
+ 1 1 22 /
+ 1 1 30 /
+ 1 1 38 /
+/
+
+------------------------------------------------------------------------
+SCHEDULE
+------------------------------------------------------------------------
+
+RPTRST
+  BASIC=2 /
+
+TSTEP
+  10 20 /
+
+END
