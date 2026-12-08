@@ -1,0 +1,299 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026 Equinor
+
+-- Two unconnected black-oil columns initialised with SWATINIT 0.15 above the
+-- water-oil contact and PPCWMAX 4.9 YES, produced for 360 days. The water
+-- table has a connate water saturation of 0.01, a critical water saturation of
+-- 0.20 and a maximum capillary pressure of 4 bar; the gas table ends at 0.99.
+-- Item 2 = YES sets the connate water saturation to SWATINIT where scaling
+-- would need more than 4.9 bar. The critical water saturation follows it, and
+-- the maximum gas saturation is capped at one minus it.
+--   Column 1 (2 mD) has a gas cap in cells 1-25 over oil in cells 26-34,
+--   with item 2 = YES applied in cells 1-21. A gas producer in cells 1-5
+--   targets 75,000 sm3/day, subject to a 100-bar BHP limit.
+--   Column 2 (100 mD) is an oil column with oil in cells 1-35 and item 2 = YES
+--   applied in cells 1-14. A water injector in cells 38-40 and a producer in
+--   cells 1-3 each move 1000 rm3/day, so the water rises through the cells
+--   whose connate water saturation was set to SWATINIT.
+
+------------------------------------------------------------------------
+RUNSPEC
+------------------------------------------------------------------------
+
+TITLE
+SWATINIT WITH PPCWMAX MODIFYING SWL, PRODUCTION
+
+DIMENS
+  2 1 40 /
+
+OIL
+WATER
+GAS
+DISGAS
+
+METRIC
+
+TABDIMS
+/
+
+EQLDIMS
+  2 /
+
+ENDSCALE
+/
+
+WELLDIMS
+  3 5 1 3 /
+
+START
+  1 'JAN' 2020 /
+
+UNIFIN
+UNIFOUT
+
+------------------------------------------------------------------------
+GRID
+------------------------------------------------------------------------
+
+INIT
+
+GRIDFILE
+  0 1 /
+
+DX
+  80*100 /
+
+DY
+  80*100 /
+
+DZ
+  80*5 /
+
+BOX
+  1 2 1 1 1 1 /
+
+TOPS
+  2*2400 /
+
+ENDBOX
+
+PORO
+  80*0.25 /
+
+PERMX
+  80*100 /
+
+PERMY
+  80*100 /
+
+PERMZ
+  80*100 /
+
+EQUALS
+-- Array  Value  I1 I2 J1 J2 K1 K2
+  PERMX   2      1  1  1  1  1 40 /
+  PERMY   2      1  1  1  1  1 40 /
+  PERMZ   2      1  1  1  1  1 40 /
+/
+
+-- No flow between the columns.
+MULTX
+  80*0 /
+
+------------------------------------------------------------------------
+PROPS
+------------------------------------------------------------------------
+
+SWFN
+-- Sw    krw   Pcow
+  0.01  0.00  4.00
+  0.20  0.00  2.00
+  0.40  0.01  1.00
+  0.60  0.20  0.40
+  0.80  0.80  0.10
+  1.00  1.00  0.00
+/
+
+SGFN
+-- Sg    krg   Pcog
+  0.00  0.00  0.00
+  0.10  0.00  0.00
+  0.20  0.05  0.00
+  0.40  0.10  0.00
+  0.60  0.40  0.00
+  0.80  0.60  0.00
+  0.99  0.70  0.00
+/
+
+SOF3
+-- So    krow  krog
+  0.00  0.00  0.00
+  0.10  0.00  0.00
+  0.20  0.05  0.05
+  0.40  0.10  0.10
+  0.60  0.40  0.40
+  0.80  0.60  0.60
+  0.99  0.70  0.70
+/
+
+PPCWMAX
+  4.9  YES /
+
+DENSITY
+-- Oil   Water  Gas
+  820   1030   0.9 /
+
+PVTW
+-- Pref  Bw    Cw       Visc  Viscosibility
+  250   1.02  4.5E-5   0.40  0.0 /
+
+PVTO
+-- Rs   Pbub   Bo     Visc
+   40   100   1.15   1.20
+        400   1.12   1.50 /
+   80   180   1.28   0.90
+        400   1.24   1.15 /
+  120   260   1.40   0.70
+        400   1.37   0.80 /
+/
+
+PVDG
+-- P     Bg       Visc
+   50   0.02300  0.013
+  100   0.01150  0.015
+  200   0.00580  0.020
+  300   0.00400  0.025
+  400   0.00320  0.030 /
+
+ROCK
+  250  4.0E-5 /
+
+-- Columns 1 and 2 in each layer: oil or gas in layers 1-34 of column 1 and
+-- layers 1-35 of column 2, water below.
+SWATINIT
+  68*0.15 1.0 0.15 10*1.0 /
+
+------------------------------------------------------------------------
+REGIONS
+------------------------------------------------------------------------
+
+EQUALS
+-- Array  Value  I1 I2 J1 J2 K1 K2
+  EQLNUM  1      1  1  1  1  1 40 /
+  EQLNUM  2      2  2  1  1  1 40 /
+/
+
+------------------------------------------------------------------------
+SOLUTION
+------------------------------------------------------------------------
+
+-- Column 1: datum at the gas-oil contact, where the oil is saturated.
+-- Column 2: gas-oil contact above the model and Rs from RSVD.
+EQUIL
+-- Datum  Pressure  WOC     Pcow  GOC   Pcog  RSVD  RVVD  N
+   2525   250.0     2570    0.0   2525  0.0   0     0     0 /
+   2500   250.0     2573.5  0.0   2300  0.0   1     0     0 /
+
+RSVD
+  2300  80.0
+  2700  80.0 /
+  2300  80.0
+  2700  80.0 /
+
+RPTSOL
+  RESTART=2 FIP=3 /
+
+RPTRST
+  BASIC=2 /
+
+------------------------------------------------------------------------
+SUMMARY
+------------------------------------------------------------------------
+
+FPR
+FOPT
+FGPT
+FWPT
+FWIT
+
+WGPR
+  GPROD /
+WOPR
+  GPROD OPROD /
+WWPR
+  GPROD OPROD /
+WWCT
+  OPROD /
+WGOR
+  GPROD OPROD /
+WBHP
+  GPROD OPROD WINJ /
+WWIR
+  WINJ /
+
+BPR
+ 1 1 1 /
+ 1 1 21 /
+ 2 1 1 /
+ 2 1 14 /
+/
+
+BSWAT
+ 1 1 1 /
+ 1 1 20 /
+ 1 1 21 /
+ 2 1 1 /
+ 2 1 9 /
+ 2 1 14 /
+ 2 1 20 /
+/
+
+BSGAS
+ 1 1 1 /
+ 1 1 20 /
+ 1 1 21 /
+/
+
+------------------------------------------------------------------------
+SCHEDULE
+------------------------------------------------------------------------
+
+RPTRST
+  BASIC=2 /
+
+WELSPECS
+-- Well   Group  I  J  Depth  Phase
+  GPROD  G      1  1  2400   GAS /
+  OPROD  G      2  1  2400   OIL /
+  WINJ   G      2  1  2585   WATER /
+/
+
+COMPDAT
+-- Well   I  J  K1  K2  Status  Sat  CF  Diam
+  GPROD  1  1  1   5   OPEN    1*   1*  0.2 /
+  OPROD  2  1  1   3   OPEN    1*   1*  0.2 /
+  WINJ   2  1  38  40  OPEN    1*   1*  0.2 /
+/
+
+WCONPROD
+-- Well   Status  Ctrl  ORAT  WRAT  GRAT    LRAT  RESV  BHP
+  GPROD  OPEN    GRAT  1*    1*    75000   1*    1*    100 /
+  OPROD  OPEN    RESV  1*    1*    1*      1*    1000  100 /
+/
+
+WCONINJE
+-- Well  Type   Status  Ctrl  Rate  Resv  BHP
+  WINJ   WATER  OPEN    RESV  1*    1000  400 /
+/
+
+TSTEP
+  1 1 3 5 10 10 /
+
+TSTEP
+  11*30 /
+
+END
