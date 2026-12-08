@@ -1,0 +1,126 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026, NORCE
+
+-- Test of flow_ph_cubic, the compositional pressure-enthalpy model (ENTHALPY, COMPS) with a cubic equation of state:
+-- the deck PH_CUBIC_INJ1D with the ideal-gas heat capacities given by SPECHG and SPECHH instead of the built-in ones.
+-- A one-dimensional box with two components (methane and decane), oil and gas, and no wells. Hot methane is injected into
+-- the first cell, and methane and decane are removed from the last one, by SOURCE. The initial state is given by
+-- PRESSURE, TEMPI and ZMF; the flash finds the phases.
+
+RUNSPEC
+TITLE
+   flow_ph_cubic with SPECHG and SPECHH (the heat capacities of the deck): 1D injection of hot methane into a methane - decane mixture (oil and gas), cubic EOS, enthalpy as primary variable
+METRIC
+DIMENS
+   20 1 1 /
+TABDIMS
+/
+OIL
+GAS
+COMPS
+   2 /
+ENTHALPY
+FULLIMP
+START
+   1 'JAN' 2020 /
+UNIFOUT
+GRID
+INIT
+DX
+   20*5 /
+DY
+   20*10 /
+DZ
+   20*10 /
+TOPS
+   20*1500 /
+PORO
+   20*0.2 /
+PERMX
+   20*1000 /
+PERMY
+   20*1000 /
+PERMZ
+   20*1000 /
+HEATCR
+   20*2000 /
+HEATCRT
+   20*0 /
+THCONR
+   20*150 /
+PROPS
+CNAMES
+   METHANE
+   DECANE /
+EOS
+   PR /
+BIC
+   0 /
+ACF
+   0.01142 0.4884 /
+PCRIT
+   45.992 21.03 /
+TCRIT
+   190.564 617.7 /
+MW
+   16.04 142.28 /
+VCRIT
+   0.09863 0.60980 /
+-- ideal-gas heat capacities of the gas cp = A + B (T - Tref) per unit mass, Tref the standard temperature of STCOND (15 C): SPECHG is A
+-- [kJ/kg/K] and SPECHH is B [kJ/kg/K^2] (the tangents at Tref of the built-in polynomials of methane and decane)
+SPECHG
+   2.2051 1.5960 /
+SPECHH
+   0.002199 0.004432 /
+-- Sg krg kro pcgo
+SGOF
+   0.0 0.0 1.0 0.0
+   0.2 0.04 0.64 0.0
+   0.4 0.16 0.36 0.0
+   0.6 0.36 0.16 0.0
+   0.8 0.64 0.04 0.0
+   1.0 1.0 0.0 0.0 /
+STCOND
+   15.0 1.0 /
+ROCK
+   50 1.0e-4 /
+SOLUTION
+PRESSURE
+   20*50 /
+TEMPI
+   20*27 /
+ZMF
+   20*0.5
+   20*0.5 /
+SUMMARY
+BPR
+ 1 1 1 /
+ 10 1 1 /
+ 20 1 1 /
+/
+BTEMP
+ 1 1 1 /
+ 10 1 1 /
+ 20 1 1 /
+/
+BSGAS
+ 1 1 1 /
+ 10 1 1 /
+ 20 1 1 /
+/
+SCHEDULE
+RPTRST
+ BASIC=2 PRESSURE SGAS SOIL DENO DENG /
+SOURCE
+-- methane of 90 C is injected into the first cell, methane and decane are removed from the last one
+1 1 1 METHANE 1500 1* 90 /
+20 1 1 METHANE -500 /
+20 1 1 DECANE -800 /
+/
+TSTEP
+ 20*1 /
+END
