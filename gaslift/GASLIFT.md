@@ -90,6 +90,10 @@ The model tests the use of Gas Lift Optimization via the LIFTOPT and WLIFTOPT ke
 
 [GASLIFT-03 ECL Results](plots/GASLIFT-03-ECL.md) 
 
+GASLIFT-03_SPLIT_WELLS.partition is an external partition (--external-partition) of GASLIFT-03 for four processes: the
+two layers and the two halves in the I direction each go to one process, so that with --allow-distributed-wells=true every
+well is split over two processes. It is used to test gas lift optimization of distributed wells.
+
 ### GASLIFT-04 Description and Results
 The model tests the use of Gas Lift Optimization via the LIFTOPT and WLIFTOPT keywords and is based on GASLIFT-03.DATA, it 
 **differs by introducing ALQ lift curves in the VFP tables.**
