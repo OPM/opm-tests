@@ -68,6 +68,12 @@ WELLDIMS
 -- 	   - there must be two wells in a group as there are two wells in total
    2 1 1 2 /
 
+WSEGDIMS
+-- Item 1: maximum number of multisegment wells
+-- Item 2: maximum number of segments in any one well
+-- Item 3: maximum number of branches in any one well
+   2 5 1 /
+
 UNIFIN
 UNIFOUT
 
@@ -131,7 +137,7 @@ PERMZ
 
 -- total thermal conductivty
 THCONR
-       300*30.0 / -- btu/(day / ft / °F)
+       300*30.0 / -- btu/(ft * day * °F)
 
 -- gas saturation dependence of total thermal conductivty
 --THCONSF
@@ -308,8 +314,7 @@ SOLUTION
 -- -------------------------------------------------------------------------
 
 RPTRST
- BASIC = 2
-/
+ 'BASIC=2' /
 
 EQUIL
 -- Item 1: datum depth (ft)
@@ -484,7 +489,8 @@ WELSPECS
 -- Coordinates in item 3-4 are retrieved from Odeh's figure 1 and 2.
 -- Originally, the depth at the midpoint of the well grid blocks
 -- has been used as reference depth for bottom hole pressure in item 5.
--- Here, we elevate the reference depth by 1 to allocate the top segment
+-- Here, the reference depth is moved up to 7400 ft, the top of the tubing
+-- segments.
 
 COMPDAT
 -- Item #: 1	2	3	4	5	6	7	8	9
@@ -496,11 +502,13 @@ COMPDAT
 -- to the completion at 8400 ft. Items 10-12 of the first record give the pipe
 -- wall cross-sectional area [ft^2], volumetric heat capacity
 -- [btu / (ft^3 * degF)] and thermal conductivity [btu / (ft * day * degF)]
--- for all segments. Segment 5 overrides the wall conductivity (item 15).
+-- for all segments. The area lumps tubing, casing and cement, so that the
+-- wall heat capacity shows after the TEMP- change below. Segment 5 overrides
+-- the wall conductivity (item 15).
 WELSEGS
-  'PROD'  7400    7400   0.5     'ABS'   'H--'  'HO'  2*  0.068  53.7  624 /
+  'PROD'  7400    7400   0.5     'ABS'   'H--'  'HO'  2*  0.5  53.7  624 /
    2       4       1      1      8150  8150 0.5  0.0001 /
-   5       5       1      4      8400  8400 0.5  0.0001  4*  0.068  53.7  300 /
+   5       5       1      4      8400  8400 0.5  0.0001  6*  300 /
 /
 
 WELSEGS
@@ -525,7 +533,7 @@ WSEGHEAT
   'PROD'  2    3   TEMP   0.001   1*    100 /
   'PROD'  4    4   TEMP   0.001   1*    100   1*      200 /
   'PROD'  5    5   COMP   0.001 /
-  'PROD'  5    5   SEG+   0.001   2     1*    0.7 /
+  'PROD'  5    5   SEG+   0.0002  2     1*    0.7 /
 /
 
 COMPSEGS
@@ -570,7 +578,8 @@ WSEGHEAT
   'PROD'  2    2   TEMP- /
 /
 
+-- Short steps first, to report segment 2 warming up while its wall heats
 TSTEP
-31 31 30 31 30 31 /
+0.001 0.009 0.99 30 31 30 31 30 31 /
 
 END
