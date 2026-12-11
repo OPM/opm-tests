@@ -41,3 +41,12 @@ single porosity deck with the same features.
 
 The wells are controlled on the oil rate (`ORAT`) instead of `RESV`. `RESV` converts the rates
 with region average pressures, which include the cells of the other continuum.
+
+## Gravity drainage decks
+
+`DP_GRAVDR_OW`, `DP_GRAVDR_GO`: one matrix block and its fracture twin, closed, so that only the
+matrix-fracture exchange moves fluid. The matrix starts full of the heavy phase and the fracture
+full of the light one. `GRAVDR` with the block height `DZMTRX` drains the matrix until both cells
+hold the same mobile fraction of the heavy phase (0.909). `_OW` is oil-water (water heavy), `_GO`
+gas-oil (oil heavy), with the same numbers, so both give the same saturation curve. The rock, the
+fluids and the shape factor follow MRST's dual-porosity example `example_2ph_drainage.m`.
