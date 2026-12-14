@@ -1,0 +1,228 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026 NORCE
+
+-- Test case for gas + water + TPSA geomechanics
+
+----------------------------------------------------------------------------
+RUNSPEC
+----------------------------------------------------------------------------
+TITLE
+  CO2STORE GAS-WATER TPSA
+
+DIMENS
+  20 1 20 /
+
+EQLDIMS
+/
+
+TABDIMS
+/
+
+WATER
+GAS
+CO2STORE
+DISGASW
+VAPWAT
+
+-- TPSA geomechanics is run with clamped (fixed, zero displacement) boundary conditions by default
+MECH
+MECHSOLV
+  'TPSA' /
+
+
+METRIC
+
+START
+  1 'JAN' 2019 /
+
+WELLDIMS
+  2 10 1 2 /
+
+UNIFIN
+UNIFOUT
+
+----------------------------------------------------------------------------
+GRID
+----------------------------------------------------------------------------
+
+NOECHO
+
+INIT
+
+DX
+  400*5 /
+
+DY
+  400*100 /
+
+DZ
+  400*5 /
+
+BOX
+  1 20 1 1 1 1 /
+
+TOPS
+  20*0.0 /
+
+ENDBOX
+
+PORO
+  400*0.3/
+
+PERMX
+  400*2000/
+
+PERMY
+  400*2000/
+
+PERMZ
+  400*2000/
+
+-- Geomechanics parameters BIOTCOEF, PRATIO and YMODULE are set up mainly to get large mechanical responses
+BIOTCOEF
+  400*1.0 /
+
+PRATIO
+  400*0.35 /
+
+YMODULE
+  400*14.0 /
+
+----------------------------------------------------------------------------
+PROPS
+----------------------------------------------------------------------------
+
+ROCK
+  1.0 1e-6 /
+
+SGFN
+  0 0 0.0
+  1 1 0.0 /
+
+SWFN
+  0 0 0.0
+  1 1 0.0 /
+
+SALINITY
+  0.7 / 35-40g/l  -> 35-40g /kg -> 0.63-0.72 mol/g
+
+----------------------------------------------------------------------------
+SOLUTION
+---------------------------------------------------------------------------
+
+
+EQUIL
+  0 200 0 0 0 0 0 0 0 /
+
+RTEMPVD
+  0 50
+  100 50
+/
+
+RPTRST
+  'BASIC=2' BW VISC KRW TRACT TRACT- /
+
+----------------------------------------------------------------------------
+SUMMARY
+----------------------------------------------------------------------------
+
+ALL
+
+BGSAT
+  10 1  1 /
+  10 1 10 /
+/
+
+BPR
+  10 1  1 /
+  10 1 10 /
+/
+
+BRS
+  10 1  1 /
+  10 1 10 /
+/
+
+BFLOGI
+  1 1 2 /
+/
+
+BFLOWK
+  2 1 2 /
+/
+
+BVELGI-
+  3 1 2 /
+/
+
+BVELWK-
+  4 1 2 /
+/
+
+FWIP
+FGIP
+FWPR
+FGIR
+
+WGPR
+/
+WGPRF
+/
+WGPRS
+/
+
+
+WGMIR
+/
+
+GGMIR
+/
+
+FGMIR
+
+WGMIT
+/
+
+GGMIT
+/
+
+FGMIT
+
+----------------------------------------------------------------------------
+SCHEDULE
+----------------------------------------------------------------------------
+
+RPTRST
+  'BASIC=2' BW VISC KRW TRACT TRACT- /
+
+WELSPECS
+-- Item #: 1	 2	3	4	5	 6
+  'INJ'  'G1'  1 1 1* 'GAS'   /
+  'PROD' 'G1' 20 1 1* 'WATER' /
+/
+COMPDAT
+-- Item #: 1	2	3	4	5	6	7	8	9
+  'INJ'   1 1 20 20 'OPEN' 1* 1* 0.5 /
+  'PROD' 20 1  1  1 'OPEN' 1* 1* 0.5 /
+/
+
+WCONINJE
+-- Item #:1	 2	 3	 4	5      6  7
+  'INJ' 'GAS' 'OPEN' 'RATE' 100000 1* 400 /
+/
+
+WCONPROD
+-- Item   #:1    2     3  4  5  9
+   'PROD' 'OPEN' 'BHP' 1* 1* 3* 190 /
+/
+
+-- 100 days
+TSTEP
+  100*1
+/
+
+END
