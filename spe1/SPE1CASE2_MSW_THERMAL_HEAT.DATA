@@ -527,13 +527,16 @@ COMPSEGS
 -- 100 degF, between segment 5 and segment 2, and between segment 5 and its
 -- completion cell. Item 5 is the specific thermal resistance
 -- [(btu / (ft * day * degF))^-1]. Segment 4 gives an explicit contact length,
--- the others use the default.
+-- the others use the default. The resistances are far below realistic values
+-- (of the order 0.02-0.04 for tubing in cemented casing). They are chosen so
+-- that the results are most sensitive to each heat transfer term, so do not
+-- copy them.
 WSEGHEAT
 -- Well  Seg1 Seg2 Type   Resist  TSeg  Temp  Interp  Length
-  'PROD'  2    3   TEMP   0.001   1*    100 /
-  'PROD'  4    4   TEMP   0.001   1*    100   1*      200 /
-  'PROD'  5    5   COMP   0.001 /
-  'PROD'  5    5   SEG+   0.0002  2     1*    0.7 /
+  'PROD'  2    3   TEMP   0.0003  1*    100 /
+  'PROD'  4    4   TEMP   0.0003  1*    100   1*      200 /
+  'PROD'  5    5   COMP   0.0001 /
+  'PROD'  5    5   SEG+   0.00006 2     1*    0.7 /
 /
 
 COMPSEGS
