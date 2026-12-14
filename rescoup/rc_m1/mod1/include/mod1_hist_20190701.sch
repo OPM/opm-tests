@@ -58,8 +58,6 @@ WCONHIST
  'B-2H' OPEN  'RESV' 3237.041    1.515   350275 / 
  'D-1H' OPEN  'RESV' 2447.899    2.529   265945 / 
  'D-2H' OPEN  'RESV' 3515.060    0.000   377150 / 
- 'C-1H' SHUT  'RESV'    0.000    0.000        0 / 
- 'C-3H' SHUT  'RESV'    0.000    0.000        0 / 
 /
 
 WCONINJH

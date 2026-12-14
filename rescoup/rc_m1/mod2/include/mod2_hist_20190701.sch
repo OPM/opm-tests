@@ -15,7 +15,6 @@ COMPDAT
 
 WCONHIST
  'E-1H' OPEN  'RESV' 1855.760    0.000  1053670 / 
- 'E-2H' SHUT  'RESV'    0.000    0.000        0 / 
 /
 
 DATES
