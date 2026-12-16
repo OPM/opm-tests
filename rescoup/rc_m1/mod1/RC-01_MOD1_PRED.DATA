@@ -67,6 +67,10 @@ VFPPDIMS
 FAULTDIM
 10000 /
 
+UDQDIMS
+ 3* 10 5 2* 2 /
+
+
 
 NSTACK
  30 /
@@ -354,10 +358,16 @@ INCLUDE
 INCLUDE
  '../../common/mod1/gas.inc' / 
 
+FUGIP_0
+FUGOE
 
+WU_TEST
+/
+
+GU_TEST
+/
 
 --------------------------------------------------------------------------------
-
 
 SCHEDULE
 
@@ -386,12 +396,23 @@ GRUPSLAV
  'MANI-C'  'C1_M' /
 /
 
+UDQ
+DEFINE FUGIP_0 FGIP /
+UPDATE FUGIP_0 NEXT /
+DEFINE FUGOE FGPT/FUGIP_0 /
+DEFINE GU_TEST GGOR + 125.0 /
+/
+
 
 WELSPECS
  'C-4H' 'MANI-C' 11 17 1* 'GAS' /
  'B-2H' 'MANI-B' 15 13 2627.84 'OIL' 2* 'STOP' /
  'D-1H' 'MANI-D' 22  4 2595.82 'OIL' 2* 'STOP' /
  'D-2H' 'MANI-D' 14 10 2643.21 'OIL' 2* 'STOP' /
+/
+
+UDQ
+DEFINE WU_TEST WGOR + 125.0 /
 /
 
 
