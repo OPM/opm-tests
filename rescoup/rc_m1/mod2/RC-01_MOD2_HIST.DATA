@@ -129,11 +129,6 @@ PROPS
 NOECHO
 
 
---   REF.PRES.   COMPR.
-ROCK
-      310.0     4.84E-5 /
-
-
 INCLUDE
  '../../common/mod2/pvt_mod2.inc' /
 
