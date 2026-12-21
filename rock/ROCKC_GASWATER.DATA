@@ -6,8 +6,12 @@
 -- Copyright (C) 2026 Equinor
 -- Gas-water version of SPE1 CASE 2 with irreversible rock compaction
 -- (ROCKCOMP/ROCKTAB) and a restart request for the rock compaction
--- arrays (RPTRST ROCKC: PORV_RC, PRESROCC). Without an oil phase, the
--- minimum pressure (PRESROCC) is that of the gas phase.
+-- arrays (RPTRST ROCKC) from report step 3, which gives the minimum
+-- pressure (PRESROCC). Without an oil phase, this is the minimum pressure
+-- of the gas phase. A nonzero gas-water capillary pressure separates the
+-- gas pressure from the water pressure, and the producer is shut after
+-- report step 8 so that the pressure recovers above its minimum while
+-- the injector keeps running.
 ---
 ---------------------------------------------------------------------------
 ------------------------ SPE1 - CASE 2 ------------------------------------
@@ -120,7 +124,7 @@ ROCKTAB
 
 -- Define here the capillairy pressures
 SWFN
-    .25    .0    0.0
+    .25    .0   20.0
     .7    1.0    0.0
 /
 
@@ -238,6 +242,13 @@ RPTRST
 	'BASIC=2' 'DEN' 'RPORV' 'RFIP' 'FLOWS' 'ROCKC' /
 
 TSTEP
-31 30 31 30 31 31 30 31 30 31 /
+31 30 31 30 31 31 /
+
+WELOPEN
+   'PROD' 'SHUT' /
+/
+
+TSTEP
+30 31 30 31 /
 
 END
