@@ -5,9 +5,11 @@
 
 -- Copyright (C) 2026 Equinor
 -- Gas-water version of SPE1 CASE 2 with a group economic limit (GECON)
--- on FIELD giving a minimum gas rate only (the minimum oil rate, item 2,
--- is defaulted). The oil phase is not active, so no oil rate may be
--- requested by the economic limit check.
+-- on FIELD. For the first two months it gives a minimum gas rate only
+-- (the minimum oil rate, item 2, is defaulted). After that it also gives
+-- a positive minimum oil rate, with the same minimum gas rate. The oil
+-- phase is not active, so the oil limit is ignored, and only the gas
+-- limit closes the field.
 ---
 ---------------------------------------------------------------------------
 ------------------------ SPE1 - CASE 2 ------------------------------------
@@ -65,7 +67,6 @@ GRID
 INIT
 
 -- -------------------------------------------------------------------------
-NOECHO
 
 DX 
 -- There are in total 300 cells with length 1000ft in x-direction	
@@ -102,7 +103,6 @@ PERMZ
 -- Cannot find perm. in z-direction in Odeh's paper
 -- For the time being, we will assume PERMZ equal to PERMX and PERMY:
 	100*500 100*50 100*200 /
-ECHO
 
 PROPS
 -- -------------------------------------------------------------------------
@@ -188,6 +188,8 @@ BGSAT
 WWPR
 /
 
+FGPR
+
 WGPR
 /
 
@@ -203,7 +205,7 @@ RPTSCHED
 	'PRES' 'SGAS' /
 
 RPTRST
-	'BASIC=2' 'ALLPROPS' /
+	'BASIC=2' /
 
 WELSPECS
 -- Item #: 1	 2	3	4	5	 6
@@ -236,6 +238,14 @@ GECON
 /
 
 TSTEP
-31 30 31 31 30 31 30 31 /
+31 30 /
+
+-- Oil is inactive, so only the gas minimum should trigger closure.
+GECON
+   'FIELD'  1000    85000 /
+/
+
+TSTEP
+31 31 30 31 30 31 /
 
 END
