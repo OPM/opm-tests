@@ -6,9 +6,9 @@
 -- Copyright (C) 2026 Equinor
 -- Gas-water version of SPE1 CASE 2 with a gas injector under group
 -- control. The group injects at a surface gas rate (GCONINJE RATE) with
--- a voidage replacement limit (item 7) that becomes binding, so the group
--- switches to VREP. The oil phase is not active, so the voidage of the
--- group is that of the gas and water phases.
+-- a voidage replacement limit (item 7) that becomes binding after some
+-- months, so the group switches to VREP. The oil phase is not active, so
+-- the voidage of the group is that of the gas and water phases.
 ---
 ---------------------------------------------------------------------------
 ------------------------ SPE1 - CASE 2 ------------------------------------
@@ -195,6 +195,15 @@ WGPR
 WGIR
 /
 
+GMCTG
+'G1' /
+
+WMCTL
+'INJ' /
+
+WGVPR
+'PROD' /
+
 GGIR
 'G1' /
 
@@ -234,7 +243,7 @@ WCONPROD
 
 WCONINJE
 -- Item #:1	 2	 3	 4	5      6  7
-	'INJ'	'GAS'	'OPEN'	'GRUP'	10000 1* 9014 /
+	'INJ'	'GAS'	'OPEN'	'GRUP'	1* 1* 9014 /
 /
 
 GCONINJE
@@ -247,7 +256,7 @@ TSTEP
 
 GCONINJE
 -- Group Phase Ctrl  Surf  Resv  Reinj  Voidage
-   'G1'  'GAS' 'RATE' 20000 1*    1*     0.1 /
+   'G1'  'GAS' 'RATE' 20000 1*    1*     0.21 /
 /
 
 TSTEP
