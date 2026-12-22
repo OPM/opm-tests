@@ -1,0 +1,214 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026 Equinor
+
+-- Small gas-water model with an extended network.
+-- Two gas producers in groups M1 and M2 feed the node PLAT (fixed pressure).
+-- Only WATER and GAS are active, so group-state leaf rates have two entries
+-- (water, gas). Used to exercise the network pressure computation and
+-- VFP calculations (tables on gas rate, WGR, OGR) in a run without oil.
+-- GCONSUMP removes gas at the node of M2 from day 600 (2031-08-24).
+RUNSPEC
+TITLE
+NETWORK-GASWATER-01
+
+DIMENS
+  10 1 5 /
+WATER
+GAS
+METRIC
+START
+  1 JAN 2030 /
+EQLDIMS
+  1 /
+TABDIMS
+  1 1 30 30 1 1 /
+WELLDIMS
+  4 5 6 4 /
+VFPPDIMS
+  5 4 3 1 1 3 /
+NETWORK
+  3 2 /
+UNIFOUT
+
+GRID
+INIT
+DX
+  50*150 /
+DY
+  50*150 /
+DZ
+  50*10 /
+TOPS
+  10*2000 /
+PORO
+  50*0.2 /
+PERMX
+  50*200 /
+PERMY
+  50*200 /
+PERMZ
+  50*20 /
+
+PROPS
+SWFN
+-- Sw   Krw   Pcow
+  0.2   0.0   0.0
+  0.4   0.05  0.0
+  0.6   0.25  0.0
+  0.8   0.6   0.0
+  1.0   1.0   0.0 /
+SGFN
+-- Sg   Krg   Pcgo
+  0.0   0.0   0.0
+  0.2   0.05  0.0
+  0.4   0.25  0.0
+  0.6   0.6   0.0
+  0.8   1.0   0.0 /
+PVTW
+  200 1.03 4.5E-5 0.5 0 /
+PVDG
+--  P   Bg      mu
+   50   0.0200  0.015
+  100   0.0100  0.016
+  200   0.0050  0.018
+  300   0.0035  0.020 /
+ROCK
+  200 4.5E-5 /
+DENSITY
+  800 1000 1.0 /
+
+SOLUTION
+EQUIL
+-- datum  P    WOC   Pc  GOC   Pc  RSVD RVVD N
+   2000   200  2030  0   1990  0   1    1    0 /
+RPTRST
+  BASIC=2 /
+
+SUMMARY
+RUNSUM
+FGPR
+FWPR
+FPR
+GGPR
+ 'M1' 'M2' 'PLAT' /
+GPR
+ 'M1' 'M2' 'PLAT' /
+GWPR
+ 'M1' 'M2' 'PLAT' /
+WGPR
+ 'P1' 'P2' /
+WWPR
+ 'P1' 'P2' /
+WBHP
+ 'P1' 'P2' /
+WTHP
+ 'P1' 'P2' /
+
+SCHEDULE
+VFPPROD
+-- Table  Datum  Rate  WFR  GFR  THP  ALQ  Units   Tab
+  1  2000  GAS  WGR  OGR  THP  ' '  METRIC  BHP /
+
+-- GAS rate (sm3/day)
+ 10000  50000  100000  200000  400000 /
+
+-- THP (bara)
+ 10  20  40  80 /
+
+-- WGR (sm3/sm3)
+ 0  0.0001  0.001 /
+
+-- OGR (sm3/sm3), dummy: no oil phase
+ 0 /
+
+-- ALQ, dummy
+ 0 /
+
+ 1 1 1 1    20.040    21.000    24.000    36.000    84.000 /
+ 1 2 1 1    20.840    21.800    24.800    36.800    84.800 /
+ 1 3 1 1    28.040    29.000    32.000    44.000    92.000 /
+ 2 1 1 1    30.040    31.000    34.000    46.000    94.000 /
+ 2 2 1 1    30.840    31.800    34.800    46.800    94.800 /
+ 2 3 1 1    38.040    39.000    42.000    54.000   102.000 /
+ 3 1 1 1    50.040    51.000    54.000    66.000   114.000 /
+ 3 2 1 1    50.840    51.800    54.800    66.800   114.800 /
+ 3 3 1 1    58.040    59.000    62.000    74.000   122.000 /
+ 4 1 1 1    90.040    91.000    94.000   106.000   154.000 /
+ 4 2 1 1    90.840    91.800    94.800   106.800   154.800 /
+ 4 3 1 1    98.040    99.000   102.000   114.000   162.000 /
+
+VFPPROD
+-- Table  Datum  Rate  WFR  GFR  THP  ALQ  Units   Tab
+  2  0  GAS  WGR  OGR  THP  ' '  METRIC  BHP /
+
+-- GAS rate (sm3/day)
+ 10000  50000  100000  200000  400000 /
+
+-- THP (bara)
+ 10  20  40  80 /
+
+-- WGR (sm3/sm3)
+ 0  0.0001  0.001 /
+
+-- OGR (sm3/sm3), dummy: no oil phase
+ 0 /
+
+-- ALQ, dummy
+ 0 /
+
+ 1 1 1 1    13.020    13.500    15.000    21.000    45.000 /
+ 1 2 1 1    13.320    13.800    15.300    21.300    45.300 /
+ 1 3 1 1    16.020    16.500    18.000    24.000    48.000 /
+ 2 1 1 1    23.020    23.500    25.000    31.000    55.000 /
+ 2 2 1 1    23.320    23.800    25.300    31.300    55.300 /
+ 2 3 1 1    26.020    26.500    28.000    34.000    58.000 /
+ 3 1 1 1    43.020    43.500    45.000    51.000    75.000 /
+ 3 2 1 1    43.320    43.800    45.300    51.300    75.300 /
+ 3 3 1 1    46.020    46.500    48.000    54.000    78.000 /
+ 4 1 1 1    83.020    83.500    85.000    91.000   115.000 /
+ 4 2 1 1    83.320    83.800    85.300    91.300   115.300 /
+ 4 3 1 1    86.020    86.500    88.000    94.000   118.000 /
+
+GRUPTREE
+  'PLAT' 'FIELD' /
+  'M1' 'PLAT' /
+  'M2' 'PLAT' /
+/
+--       Inlet  Outlet  VFP
+BRANPROP
+  'M1' 'PLAT' 2 1* /
+  'M2' 'PLAT' 2 1* /
+/
+-- Node  Pressure  Choke  GasLift
+NODEPROP
+  'PLAT' 30  NO NO /
+  'M1'   1*  NO NO /
+  'M2'   1*  NO NO /
+/
+WELSPECS
+  'P1' 'M1' 2 1 1* GAS /
+  'P2' 'M2' 8 1 1* GAS /
+/
+COMPDAT
+  'P1' 2 1 1 3 OPEN 1* 1* 0.216 1* 0 1* 'Z' /
+  'P2' 8 1 1 3 OPEN 1* 1* 0.216 1* 0 1* 'Z' /
+/
+WCONPROD
+-- Well  Open  Ctrl  Oil Wat Gas Liq Resv BHP THP VFP
+  'P*'   OPEN  GRUP  5*                    20  30  1 /
+/
+GCONPROD
+  'FIELD' 'GRAT' 2* 150000 /
+/
+TSTEP
+  10*60 /
+GCONSUMP
+  'M2' 20000 /
+/
+TSTEP
+  15*60 /
+
