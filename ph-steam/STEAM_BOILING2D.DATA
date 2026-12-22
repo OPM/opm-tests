@@ -1,0 +1,79 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026, NORCE
+
+-- Test of flow_ph_steam, the pressure-enthalpy model (ENTHALPY, WATER, GAS) for pure water: the depressurisation of two-phase
+-- water in a two-dimensional box of 100 x 100 cells, with the water removed from one corner cell by SOURCE (a test of the speed
+-- of the steam tables).
+
+RUNSPEC
+TITLE
+   flow_ph_steam: 2D depressurisation of two-phase water, 100x100 cells (speed test for the steam providers)
+DIMENS
+   100 100 1 /
+EQLDIMS
+/
+TABDIMS
+/
+ENTHALPY
+WATER
+GAS
+METRIC
+START
+   1 'JAN' 2020 /
+UNIFOUT
+GRID
+INIT
+DX
+   10000*5 /
+DY
+   10000*10 /
+DZ
+   10000*10 /
+TOPS
+   10000*1000 /
+PORO
+   10000*0.2 /
+PERMX
+   10000*1000 /
+PERMY
+   10000*1000 /
+PERMZ
+   10000*1000 /
+HEATCR
+   10000*2400 /
+HEATCRT
+   10000*0 /
+THCONR
+   10000*150 /
+PROPS
+SWFN
+ 0.0 0.0  0
+ 0.5 0.25 0
+ 1.0 1.0  0 /
+SGFN
+ 0.0 0.0  0
+ 0.5 0.25 0
+ 1.0 1.0  0 /
+ROCK
+ 30 1.0e-5 /
+SOLUTION
+PRESSURE
+ 10000*30 /
+TEMPI
+ 10000*233 /
+SGAS
+ 10000*0.3 /
+SUMMARY
+SCHEDULE
+RPTRST
+ 'BASIC=2' /
+SOURCE
+ 100 100 1 WATER -300000 /
+/
+TSTEP
+ 8*0.5 /
+END
