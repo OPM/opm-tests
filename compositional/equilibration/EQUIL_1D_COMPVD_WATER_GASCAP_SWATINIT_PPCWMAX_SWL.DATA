@@ -6,11 +6,11 @@
 -- Copyright (C) 2026, SINTEF Digital, TNO
 
 -- EQUIL_1D_COMPVD_WATER_GASCAP_SWATINIT_PPCWMAX with item 2 of PPCWMAX set to
--- YES. The cells whose scaling would exceed 4.9 bar (1-19) take their SWATINIT
--- water as connate water instead and hold it there. Where the hydrocarbon
--- pressure less the water pressure exceeds the 4 bar maximum of the input
--- curve (1-17), their curve keeps that maximum; below it (18 and 19), the
--- maximum is scaled down to that pressure difference.
+-- YES. The cells whose scaling would exceed 4.9 bar (1-19) keep the maximum
+-- capillary pressure of the input curve and take their SWATINIT water as
+-- connate water instead. They read their water off that curve: the SWATINIT
+-- water where the hydrocarbon pressure less the water pressure exceeds the
+-- 4 bar maximum, more water below it (18 and 19).
 
 ------------------------------------------------------------------------
 RUNSPEC
