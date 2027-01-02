@@ -1,0 +1,185 @@
+-- Regression case for cells without hydrocarbon phases (SOLVENT):
+-- a water-filled column is flooded first with hydrocarbon
+-- gas and then with pure solvent.  The solvent sweeps the hydrocarbon gas out
+-- of the injection cell, which ends up holding only water and solvent.
+
+RUNSPEC
+
+TITLE
+   SOLVENT SWEEPS ALL THE HYDROCARBON GAS OF A CELL
+
+DIMENS
+   10 1 1 /
+
+OIL
+GAS
+WATER
+DISGAS
+VAPOIL
+SOLVENT
+
+FIELD
+
+START
+   1 'JAN' 2015 /
+
+TABDIMS
+/
+
+EQLDIMS
+/
+
+WELLDIMS
+   2 1 1 2 /
+
+UNIFIN
+UNIFOUT
+
+GRID
+
+DX
+   10*20 /
+DY
+   10*20 /
+DZ
+   10*20 /
+TOPS
+   10*8325 /
+PORO
+   10*0.3 /
+PERMX
+   10*500 /
+PERMY
+   10*500 /
+PERMZ
+   10*500 /
+
+PROPS
+
+PVTW
+   4017.55 1.038 3.22E-6 0.318 0.0 /
+
+ROCK
+   14.7 3E-6 /
+
+SWFN
+   0.2  0.0  0
+   1.0  1.0  0 /
+
+SGFN
+   0.0  0.0  0
+   0.8  1.0  0 /
+
+SOF3
+   0.0  0.0  0.0
+   0.8  1.0  1.0 /
+
+SSFN
+   0.0 0.0 0.0
+   1.0 1.0 1.0 /
+
+DENSITY
+   53.66 64.49 0.0533 /
+
+SDENSITY
+   0.12 /
+
+PVTG
+    14.7  0.000147  166.6660  0.008000
+          0.000000  166.6660  0.008000 /
+  1014.7  0.010147    3.1970  0.014000
+          0.000000    3.1970  0.014000 /
+  3014.7  0.030147    1.0800  0.022800
+          0.000000    1.0800  0.022800 /
+  5014.7  0.050147    0.6490  0.030900
+          0.000000    0.6490  0.030900 /
+  9014.7  0.090147    0.3860  0.047000
+          0.000000    0.3860  0.047000 /
+/
+
+PVDS
+   14.700  83.666  0.08000
+   1014.7  1.69700 0.14000
+   3014.7  0.58000 0.22800
+   5014.7  0.34900 0.30900
+   9014.7  0.18600 0.47000 /
+
+PVTO
+   0.0010   14.7  1.0620  1.0400 /
+   0.3710 1014.7  1.2950  0.8300 /
+   0.9300 3014.7  1.5650  0.5940 /
+   1.6180 5014.7  1.8270  0.4490
+          9014.7  1.7370  0.6310 /
+/
+
+SOLUTION
+
+-- contacts above the top of the model: water everywhere
+EQUIL
+   8335 4800 8000 0 8000 0 1 1 0 /
+
+RSVD
+   8000 1.270
+   8500 1.270 /
+
+RVVD
+   8000 0.0
+   8500 0.0 /
+
+SUMMARY
+
+BWSAT
+   1 1 1 /
+/
+BOSAT
+   1 1 1 /
+/
+BGSAT
+   1 1 1 /
+/
+BNSAT
+   1 1 1 /
+/
+WBHP
+/
+
+SCHEDULE
+
+RPTRST
+   'BASIC=2' /
+
+WELSPECS
+   'INJ'   'G1'   1  1  8335  'GAS' /
+   'PROD'  'G1'  10  1  8335  'WATER' /
+/
+
+COMPDAT
+   'INJ'    1  1  1  1  'OPEN'  1*  1*  0.5 /
+   'PROD'  10  1  1  1  'OPEN'  1*  1*  0.5 /
+/
+
+WCONPROD
+   'PROD'  'OPEN'  'BHP'  5*  4500 /
+/
+
+-- hydrocarbon gas
+WCONINJE
+   'INJ'  'GAS'  'OPEN'  'RATE'  500  1*  9000 /
+/
+
+WSOLVENT
+   'INJ'  0.0 /
+/
+
+TSTEP
+   10*3 /
+
+-- pure solvent
+WSOLVENT
+   'INJ'  1.0 /
+/
+
+TSTEP
+   100*5 /
+
+END
