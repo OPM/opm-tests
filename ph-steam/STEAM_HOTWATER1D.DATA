@@ -1,0 +1,94 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026, NORCE
+
+-- Test of flow_ph_steam, the pressure-enthalpy model (ENTHALPY, WATER, GAS) for pure water: hot water (120 C) is injected into
+-- cold liquid water in a one-dimensional box, and the same mass is removed from the last cell, by SOURCE. The water stays
+-- liquid (no boiling): a test of the energy equation with enthalpy as primary variable.
+
+RUNSPEC
+TITLE
+   flow_ph_steam: hot water injection into cold water, single-phase liquid (no boiling)
+
+DIMENS
+   20 1 1 /
+EQLDIMS
+/
+TABDIMS
+/
+ENTHALPY
+WATER
+GAS
+METRIC
+START
+   1 'JAN' 2020 /
+UNIFOUT
+GRID
+INIT
+DX
+   20*5 /
+DY
+   20*10 /
+DZ
+   20*10 /
+TOPS
+   20*1000 /
+PORO
+   20*0.2 /
+PERMX
+   20*1000 /
+PERMY
+   20*1000 /
+PERMZ
+   20*1000 /
+HEATCR
+   20*600 /
+HEATCRT
+   20*0 /
+THCONR
+   20*150 /
+PROPS
+SWFN
+ 0.0 0.0  0
+ 0.5 0.25 0
+ 1.0 1.0  0 /
+SGFN
+ 0.0 0.0  0
+ 0.5 0.25 0
+ 1.0 1.0  0 /
+-- closed domain: heated liquid expands, so use a compressible rock to keep the pressure rise modest
+ROCK
+ 30 1.0e-3 /
+SOLUTION
+PRESSURE
+ 20*30 /
+TEMPI
+ 20*50 /
+SGAS
+ 20*0 /
+SUMMARY
+BPR
+ 1 1 1 /
+ 10 1 1 /
+ 20 1 1 /
+/
+BTEMP
+ 1 1 1 /
+ 5 1 1 /
+ 10 1 1 /
+ 15 1 1 /
+ 20 1 1 /
+/
+SCHEDULE
+RPTRST
+ 'BASIC=2' /
+SOURCE
+ 1 1 1 WATER 30000 1* 120 /
+ 20 1 1 WATER -30000 /
+/
+TSTEP
+ 40*1 /
+END

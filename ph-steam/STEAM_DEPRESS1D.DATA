@@ -1,0 +1,94 @@
+-- This reservoir simulation deck is made available under the Open Database
+-- License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in
+-- individual contents of the database are licensed under the Database Contents
+-- License: http://opendatacommons.org/licenses/dbcl/1.0/
+
+-- Copyright (C) 2026, NORCE
+
+-- Test of flow_ph_steam, the pressure-enthalpy model (ENTHALPY, WATER, GAS) for pure water: a one-dimensional box of hot
+-- liquid water at 30 bar and 220 C, and no wells. The water is removed from the last cell by SOURCE; the pressure falls, the
+-- water boils (liquid -> two-phase) and steam moves towards the sink. The initial state is given by PRESSURE, TEMPI and SGAS.
+
+RUNSPEC
+TITLE
+   flow_ph_steam: 1D depressurisation of hot water (boiling, liquid -> two-phase)
+DIMENS
+   20 1 1 /
+EQLDIMS
+/
+TABDIMS
+/
+ENTHALPY
+WATER
+GAS
+METRIC
+START
+   1 'JAN' 2020 /
+UNIFOUT
+GRID
+INIT
+DX
+   20*5 /
+DY
+   20*10 /
+DZ
+   20*10 /
+TOPS
+   20*1000 /
+PORO
+   20*0.2 /
+PERMX
+   20*1000 /
+PERMY
+   20*1000 /
+PERMZ
+   20*1000 /
+HEATCR
+   20*2400 /
+HEATCRT
+   20*0 /
+THCONR
+   20*150 /
+PROPS
+SWFN
+ 0.0 0.0  0
+ 0.5 0.25 0
+ 1.0 1.0  0 /
+SGFN
+ 0.0 0.0  0
+ 0.5 0.25 0
+ 1.0 1.0  0 /
+ROCK
+ 30 1.0e-5 /
+SOLUTION
+PRESSURE
+ 20*30 /
+TEMPI
+ 20*220 /
+SGAS
+ 20*0 /
+SUMMARY
+BPR
+ 1 1 1 /
+ 10 1 1 /
+ 20 1 1 /
+/
+BTEMP
+ 1 1 1 /
+ 10 1 1 /
+ 20 1 1 /
+/
+BSGAS
+ 1 1 1 /
+ 10 1 1 /
+ 20 1 1 /
+/
+SCHEDULE
+RPTRST
+ 'BASIC=2' /
+SOURCE
+ 20 1 1 WATER -100000 /
+/
+TSTEP
+ 10*0.1 5*1 /
+END
